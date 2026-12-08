@@ -1,61 +1,70 @@
-# UserHub
+# UserHub V1
 
-**UserHub is a user management web application built as a practical learning project to understand how modern enterprise applications are developed, containerized, deployed, and operated in the cloud.**
+**UserHub V1 is a user management web application built as a practical
+learning project to understand how modern enterprise applications are
+developed, containerized, deployed, and operated in the cloud.**
 
-The project follows an incremental approach: starting with local application development, progressing through Docker-based deployment, moving to an Azure Virtual Machine, and now exploring Azure Container Registry, Azure App Service, and CI/CD with GitHub Actions.
+Version 1 covers the complete journey from local application development
+to local Docker deployment and finally deployment on an Azure Virtual
+Machine. The VM deployment is the final cloud deployment stage for V1.
 
-The goal is to understand how the application, infrastructure, database, security, networking, and deployment automation work together in a real-world cloud environment.
+The goal is to understand how the application, infrastructure, database,
+security, networking, and deployment process work together.
 
----
+------------------------------------------------------------------------
 
 ## Technology Stack
 
-| Area | Technologies |
-|---|---|
-| Frontend | React, Vite |
-| Backend | Node.js, Express |
-| Database | PostgreSQL |
-| Authentication | JWT, bcrypt |
-| Containerization | Docker, Docker Compose |
-| Web Server / Reverse Proxy | Nginx |
-| Infrastructure as Code | Terraform |
-| Cloud Platform | Microsoft Azure |
-| Container Registry | Azure Container Registry (ACR) |
-| Application Hosting | Azure App Service |
-| CI/CD | GitHub Actions |
-| Secrets Management | Azure Key Vault |
+  Area                         Technologies
+  ---------------------------- ------------------------
+  Frontend                     React, Vite
+  Backend                      Node.js, Express
+  Database                     PostgreSQL
+  Authentication               JWT, bcrypt
+  Containerization             Docker, Docker Compose
+  Web Server / Reverse Proxy   Nginx
+  Infrastructure as Code       Terraform
+  Cloud Platform               Microsoft Azure
+  VM Initialization            cloud-init
+  Secrets Management           Azure Key Vault
+  Source Code Hosting          GitHub
 
----
+------------------------------------------------------------------------
 
 # Project Development and Deployment Journey
 
-UserHub has been developed and deployed in stages. Each stage introduced additional infrastructure and operational concepts.
+UserHub V1 was developed and deployed in three stages. Each stage
+introduced additional application, containerization, infrastructure, and
+cloud operations concepts.
 
-## Stage 1 — Local Application Development
+## Stage 1 --- Local Application Development
 
-The first stage focused on building and testing the application locally before introducing containers or cloud infrastructure.
+The first stage focused on building and testing the application locally
+before introducing containers or cloud infrastructure.
 
 The application was developed using a three-tier architecture:
 
-- **Frontend:** React provides the user interface.
-- **Backend:** Node.js and Express handle API requests and application logic.
-- **Database:** PostgreSQL stores user information.
+-   **Frontend:** React provides the user interface.
+-   **Backend:** Node.js and Express handle API requests and application
+    logic.
+-   **Database:** PostgreSQL stores user information.
 
-Authentication was implemented using bcrypt for password hashing and JWT for authenticated requests.
+Authentication was implemented using bcrypt for password hashing and JWT
+for authenticated requests.
 
 ### Implemented functionality
 
-- User registration
-- User login
-- Password hashing with bcrypt
-- JWT-based authentication
-- Protected profile API
-- User profile/dashboard interface
-- PostgreSQL database integration
+-   User registration
+-   User login
+-   Password hashing with bcrypt
+-   JWT-based authentication
+-   Protected profile API
+-   User profile/dashboard interface
+-   PostgreSQL database integration
 
 ### Local application architecture
 
-```mermaid
+``` mermaid
 flowchart TB
     Browser["User Browser"]
 
@@ -70,27 +79,34 @@ flowchart TB
     Backend -->|"SQL queries"| Database
 ```
 
-**What this stage taught:** frontend/backend communication, REST APIs, database connections, authentication, environment variables, and the separation of application responsibilities.
+**What this stage taught:** frontend/backend communication, REST APIs,
+database connections, authentication, environment variables, and the
+separation of application responsibilities.
 
----
+------------------------------------------------------------------------
 
-## Stage 2 — Local Docker Deployment
+## Stage 2 --- Local Docker Deployment
 
-After confirming that the application worked locally, the next stage focused on containerization.
+After confirming that the application worked locally, the next stage
+focused on containerization.
 
-Dockerfiles were created for the frontend and backend, and Docker Compose was introduced to manage the application services together.
+Dockerfiles were created for the frontend and backend, and Docker
+Compose was introduced to manage the application services together.
 
 The frontend uses a multi-stage Docker build:
-- Node.js builds the React/Vite application.
-- Nginx serves the resulting static files.
 
-Nginx also acts as a reverse proxy, forwarding `/api` requests to the backend container.
+-   Node.js builds the React/Vite application.
+-   Nginx serves the resulting static files.
 
-PostgreSQL runs in its own container with a named Docker volume for persistent database storage.
+Nginx also acts as a reverse proxy, forwarding `/api` requests to the
+backend container.
+
+PostgreSQL runs in its own container with a named Docker volume for
+persistent database storage.
 
 ### Local Docker architecture
 
-```mermaid
+``` mermaid
 flowchart TB
     Browser["User Browser"]
 
@@ -110,36 +126,49 @@ flowchart TB
 
 ### Deployment characteristics
 
-- Docker Compose manages the frontend, backend, and database containers.
-- Only Nginx exposes a port to the host.
-- Backend and database communicate over the internal Docker network.
-- PostgreSQL data persists through a named Docker volume.
-- Nginx serves the frontend build and forwards API requests to Express.
+-   Docker Compose manages the frontend, backend, and database
+    containers.
+-   Only Nginx exposes a port to the host.
+-   Backend and database communicate over the internal Docker network.
+-   PostgreSQL data persists through a named Docker volume.
+-   Nginx serves the frontend build and forwards API requests to
+    Express.
 
-**What this stage taught:** Docker images, Dockerfiles, multi-stage builds, container networking, Docker Compose, reverse proxies, service communication, and persistent volumes.
+**What this stage taught:** Docker images, Dockerfiles, multi-stage
+builds, container networking, Docker Compose, reverse proxies, service
+communication, and persistent volumes.
 
----
+------------------------------------------------------------------------
 
-## Stage 3 — Azure Virtual Machine Deployment
+## Stage 3 --- Azure Virtual Machine Deployment
 
-The next stage moved the Dockerized application from the local machine to Microsoft Azure.
+The final deployment stage for UserHub V1 moved the Dockerized
+application from the local machine to Microsoft Azure.
 
-Terraform was introduced to provision the Azure infrastructure, while cloud-init automated the initial VM configuration.
+Terraform was introduced to provision the Azure infrastructure, while
+cloud-init automated the initial VM configuration.
 
-The VM deployment process works as follows:
+### VM deployment process
 
-1. Terraform provisions the Azure resource group, networking, NSG, public IP, and Ubuntu VM.
-2. Cloud-init installs Docker, Docker Compose, Git, and other required tools.
-3. The VM clones the UserHub repository from GitHub.
-4. Docker Compose builds the frontend and backend images using the Dockerfiles in the cloned repository.
-5. Docker Compose starts the frontend, backend, and PostgreSQL containers.
-6. Nginx makes the application accessible through the VM's public IP.
+1.  Terraform provisions the Azure resource group, networking, Network
+    Security Group (NSG), public IP, and Ubuntu VM.
+2.  Cloud-init installs Docker, Docker Compose, Git, and other required
+    tools.
+3.  The VM clones the UserHub repository from GitHub.
+4.  Docker Compose builds the frontend and backend images using the
+    Dockerfiles in the cloned repository.
+5.  Docker Compose starts the frontend, backend, and PostgreSQL
+    containers.
+6.  Nginx makes the application accessible through the VM's public IP.
 
-Azure Key Vault was introduced to avoid placing application secrets directly in the deployment configuration. The VM uses its system-assigned managed identity to retrieve the database password and JWT secret.
+Azure Key Vault was introduced to avoid placing application secrets
+directly in the deployment configuration. The VM uses its
+system-assigned managed identity to retrieve the database password and
+JWT secret.
 
 ### Azure VM deployment architecture
 
-```mermaid
+``` mermaid
 flowchart TB
     User["User Browser"]
     GitHub["GitHub Repository"]
@@ -181,179 +210,102 @@ flowchart TB
 
 ### Infrastructure and security
 
-- Terraform provisions the VM and its supporting network resources.
-- Cloud-init automates VM initialization and application deployment.
-- Docker Compose runs the application containers on the VM.
-- Azure Key Vault stores the database password and JWT secret.
-- The VM's managed identity accesses the required Key Vault secrets.
-- Terraform state is separated so temporary VM infrastructure can be destroyed without destroying the persistent Key Vault.
+-   Terraform provisions the VM and its supporting network resources.
+-   Cloud-init automates VM initialization and application deployment.
+-   Docker Compose runs the application containers on the VM.
+-   Azure Key Vault stores the database password and JWT secret.
+-   The VM's managed identity accesses the required Key Vault secrets.
+-   Terraform state is separated so temporary VM infrastructure can be
+    destroyed without destroying the persistent Key Vault.
 
-**What this stage taught:** Azure Virtual Machines, Linux administration, Terraform, cloud-init, managed identities, Key Vault, NSGs, public IPs, and automated Docker deployment.
+**What this stage taught:** Azure Virtual Machines, Linux
+administration, Terraform, cloud-init, managed identities, Key Vault,
+NSGs, public IPs, and automated Docker deployment from a GitHub
+repository.
 
----
-
-## Stage 4 — Azure Container Registry and App Service
-
-<em>Current project phase — implementation and deployment work in progress.</em>
-
-The next step is moving from building containers directly on a VM to a more managed container deployment workflow.
-
-This stage introduces Azure Container Registry (ACR), Azure App Service, and GitHub Actions.
-
-Instead of having the VM clone the repository and build the images itself, GitHub Actions will automate the image build and publishing process.
-
-### Target deployment workflow
-
-1. A code change is pushed to the GitHub repository.
-2. GitHub Actions runs the configured workflow.
-3. The workflow builds the frontend and backend Docker images.
-4. The images are pushed to Azure Container Registry.
-5. Azure App Service pulls the images from ACR using managed identity.
-6. The frontend and backend run as separate App Services.
-7. The backend connects to Azure Database for PostgreSQL.
-8. Azure Key Vault provides application secrets to the backend through managed identity.
-
-### Target Azure architecture
-
-```mermaid
-flowchart TB
-    Developer["Developer"]
-    GitHub["GitHub Repository"]
-
-    subgraph CI["CI/CD Pipeline"]
-        Actions["GitHub Actions"]
-        Build["Build and test Docker images"]
-    end
-
-    subgraph Azure["Microsoft Azure"]
-        ACR[("Azure Container Registry<br/>Frontend and Backend Images")]
-
-        subgraph AppService["Azure App Service"]
-            Frontend["Frontend Web App<br/>React + Nginx"]
-            Backend["Backend Web App<br/>Node.js + Express"]
-        end
-
-        Database[("Azure Database for PostgreSQL")]
-        KeyVault[("Azure Key Vault")]
-    end
-
-    Developer --> GitHub
-    GitHub -->|"Code push"| Actions
-    Actions --> Build
-    Build -->|"Push images"| ACR
-    ACR -->|"Pull frontend image"| Frontend
-    ACR -->|"Pull backend image"| Backend
-
-    Frontend -->|"HTTPS API requests"| Backend
-    Backend -->|"Database connection"| Database
-    Backend -.->|"Managed identity retrieves secrets"| KeyVault
-```
-
-### Infrastructure responsibilities
-
-| Service | Responsibility |
-|---|---|
-| GitHub | Source code repository |
-| GitHub Actions | Automated image build and publishing workflow |
-| Azure Container Registry | Stores application container images |
-| Azure App Service | Hosts the frontend and backend containers |
-| Azure Database for PostgreSQL | Managed application database |
-| Azure Key Vault | Stores application secrets |
-| Managed Identity | Enables passwordless access to supported Azure resources |
-| Terraform | Provisions and manages Azure infrastructure |
-
-### Current implementation focus
-
-- Separating ACR and App Service infrastructure from the VM Terraform configuration.
-- Creating the ACR and App Service infrastructure with Terraform.
-- Building frontend and backend container images.
-- Configuring GitHub Actions to build and push images to ACR.
-- Configuring App Service to pull images from ACR using managed identity.
-- Preparing the backend connection to Azure Database for PostgreSQL.
-- Integrating Key Vault secrets with the backend App Service.
-
-This stage is being developed separately from the existing VM deployment so that the original deployment approach remains available for comparison.
-
-**What this stage is intended to teach:** container registries, managed application hosting, CI/CD pipelines, image versioning, managed identities, managed databases, and cloud deployment automation.
-
----
+------------------------------------------------------------------------
 
 # Terraform Infrastructure Organization
 
-The Terraform configurations are separated by deployment purpose and lifecycle.
+The Terraform configurations are separated by purpose and lifecycle.
 
-| Directory | Purpose | Lifecycle |
-|---|---|---|
-| `terraform-VM/` | Azure VM deployment infrastructure | Temporary |
-| `terraform-VM/security/` | Azure Key Vault and persistent security resources | Persistent |
-| `terraform-ACR/` | ACR and App Service deployment infrastructure | Temporary |
+  --------------------------------------------------------------------------
+  Directory                  Purpose                 Lifecycle
+  -------------------------- ----------------------- -----------------------
+  `terraform-VM/`            Azure VM deployment     Temporary
+                             infrastructure          
 
-The VM and ACR/App Service environments use separate Terraform states so they can be managed and destroyed independently.
+  `terraform-VM/security/`   Azure Key Vault and     Persistent
+                             persistent security     
+                             resources               
+  --------------------------------------------------------------------------
 
-**Important:** The Key Vault and its Terraform state are kept separate from the temporary deployment environments. The Key Vault must not be destroyed during routine practice cleanup.
+The VM infrastructure and persistent security resources use separate
+Terraform states. This allows the VM environment to be destroyed after a
+practice session while retaining the Key Vault.
 
----
+**Important:** The Key Vault and its Terraform state must be kept
+separate from temporary deployment infrastructure. Do not run
+`terraform destroy` from `terraform-VM/security/` during routine
+cleanup.
+
+------------------------------------------------------------------------
 
 # Project Structure
 
-```text
+``` text
 UserHub/
 │
 ├── frontend/                 # React application
 ├── backend/                  # Node.js and Express API
 ├── database/                 # PostgreSQL initialization scripts
 ├── nginx/                    # Nginx reverse proxy configuration
+├── notification-service/     # Notification service work area
 │
 ├── terraform-VM/             # Azure VM infrastructure
 │   └── security/             # Persistent Key Vault infrastructure
 │
-├── terraform-ACR/            # ACR and App Service infrastructure
-│
 ├── docs/
-│   └── images/               # Project architecture diagrams
+│   └── images/               # Project documentation and diagrams
 │
 ├── docker-compose.yml
 ├── .gitignore
 └── README.md
 ```
 
----
+------------------------------------------------------------------------
 
 # Learning Outcomes
 
-Through the development of UserHub, the project explores:
+Through UserHub V1, the project explores:
 
-- Three-tier application architecture.
-- Frontend and backend integration.
-- REST API development and authentication.
-- Relational database design and connectivity.
-- Docker image creation and container orchestration.
-- Nginx reverse proxy configuration.
-- Persistent container storage.
-- Linux server administration.
-- Azure networking and virtual machines.
-- Infrastructure as Code with Terraform.
-- Cloud-init automation.
-- Azure Key Vault and managed identities.
-- Azure Container Registry.
-- Azure App Service.
-- GitHub Actions and CI/CD.
-- Managed database deployment and cloud operations.
+-   Three-tier application architecture.
+-   Frontend and backend integration.
+-   REST API development and authentication.
+-   Relational database design and connectivity.
+-   Docker image creation and container orchestration.
+-   Nginx reverse proxy configuration.
+-   Persistent container storage.
+-   Linux server administration.
+-   Azure networking and virtual machines.
+-   Infrastructure as Code with Terraform.
+-   Cloud-init automation.
+-   Azure Key Vault and managed identities.
+-   Deploying an application to an Azure VM from a GitHub repository.
+-   Separating temporary infrastructure from persistent security
+    resources.
 
----
+------------------------------------------------------------------------
 
-# Future Improvements
+# V1 Completion
 
-The project will continue to evolve as additional cloud and operational concepts are introduced.
+UserHub V1 concludes with a working deployment model in which an Azure
+Virtual Machine retrieves the application source code from GitHub,
+builds the Docker images on the VM, and runs the application using
+Docker Compose.
 
-Planned areas include:
+The local development and local Docker deployment stages remain part of
+the project so the different deployment approaches can be compared.
 
-- Completing the ACR and App Service deployment.
-- Completing the GitHub Actions CI/CD workflow.
-- Configuring Azure Database for PostgreSQL.
-- Improving application monitoring and logging.
-- Exploring deployment strategies and application availability.
-
----
-
-**UserHub is a continuous learning project.** Each deployment stage builds on the previous one, making it possible to compare different ways of packaging, hosting, securing, and operating the same application.
+**UserHub V1 establishes the application and VM deployment foundation
+for the next version of the project.**
